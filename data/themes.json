@@ -1,0 +1,127 @@
+{
+  "themes": {
+    "AI/반도체": {
+      "etf": ["SMH", "SOXX"],
+      "stocks": ["NVDA", "AMD", "AVGO", "TSM"],
+      "description": "AI 칩, GPU, 반도체 장비",
+      "trade_etf": {
+        "long_3x": "SOXL",
+        "short_3x": "SOXS",
+        "long_2x": "USD",
+        "short_2x": null
+      }
+    },
+    "양자컴퓨터": {
+      "etf": [],
+      "stocks": ["IONQ", "RGTI", "QUBT"],
+      "description": "양자컴퓨팅 하드웨어/소프트웨어",
+      "trade_etf": null
+    },
+    "비트코인/크립토": {
+      "etf": ["BITO", "IBIT"],
+      "stocks": ["MSTR", "MARA", "RIOT", "COIN"],
+      "description": "비트코인 ETF, 채굴, 거래소",
+      "trade_etf": {
+        "long_2x": "BITX",
+        "short_1x": "BITI",
+        "long_1.5x": "BITO"
+      }
+    },
+    "금/은": {
+      "etf": ["GLD", "SLV", "GDX"],
+      "stocks": ["NEM", "GOLD", "AG"],
+      "description": "귀금속, 금광주",
+      "trade_etf": {
+        "gold_long_2x": "UGL",
+        "gold_short_2x": "GLL",
+        "gold_miner_long_2x": "NUGT",
+        "gold_miner_short_2x": "DUST",
+        "silver_long_2x": "AGQ",
+        "silver_short_2x": "ZSL"
+      }
+    },
+    "에너지/석유": {
+      "etf": ["XLE", "USO"],
+      "stocks": ["XOM", "CVX", "OXY"],
+      "description": "정유, 석유 탐사/생산",
+      "trade_etf": {
+        "long_2x": "ERX",
+        "short_2x": "ERY",
+        "oil_long_2x": "UCO",
+        "oil_short_2x": "SCO"
+      }
+    },
+    "방산/군수": {
+      "etf": ["ITA"],
+      "stocks": ["LMT", "RTX", "NOC", "GD"],
+      "description": "방위산업, 군수장비",
+      "trade_etf": null
+    },
+    "바이오/헬스케어": {
+      "etf": ["XBI", "IBB"],
+      "stocks": ["MRNA", "AMGN", "GILD"],
+      "description": "바이오텍, 제약",
+      "trade_etf": {
+        "long_3x": "LABU",
+        "short_3x": "LABD"
+      }
+    },
+    "클린에너지": {
+      "etf": ["ICLN", "TAN"],
+      "stocks": ["ENPH", "FSLR", "PLUG"],
+      "description": "태양광, 풍력, 수소",
+      "trade_etf": null
+    },
+    "중국": {
+      "etf": ["KWEB", "FXI"],
+      "stocks": ["BABA", "PDD", "JD"],
+      "description": "중국 기술주, 이커머스",
+      "trade_etf": {
+        "long_3x": "YINN",
+        "short_3x": "YANG",
+        "long_2x": "CWEB"
+      }
+    },
+    "우주/항공": {
+      "etf": ["UFO"],
+      "stocks": ["RKLB", "LUNR", "ASTS"],
+      "description": "우주 발사, 위성",
+      "trade_etf": null
+    },
+    "사이버보안": {
+      "etf": ["HACK", "CIBR"],
+      "stocks": ["CRWD", "PANW", "ZS"],
+      "description": "보안 소프트웨어, 클라우드 보안",
+      "trade_etf": null
+    },
+    "소비재/리테일": {
+      "etf": ["XLY", "XRT"],
+      "stocks": ["AMZN", "WMT", "COST"],
+      "description": "이커머스, 대형 유통",
+      "trade_etf": {
+        "long_3x": "WANT",
+        "short_3x": null
+      }
+    },
+    "부동산/리츠": {
+      "etf": ["VNQ", "XLRE"],
+      "stocks": ["O", "AMT", "PLD"],
+      "description": "리츠, 부동산 투자신탁",
+      "trade_etf": {
+        "long_3x": "DRN",
+        "short_3x": "DRV"
+      }
+    },
+    "금리/국채": {
+      "etf": ["TLT", "SHY"],
+      "stocks": [],
+      "description": "장기/단기 국채 ETF (금리 역방향)",
+      "trade_etf": {
+        "bond_long_3x": "TMF",
+        "bond_short_3x": "TMV",
+        "bond_long_2x": "UBT",
+        "bond_short_2x": "TBT"
+      }
+    }
+  }
+}
