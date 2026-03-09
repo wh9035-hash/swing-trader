@@ -597,6 +597,19 @@ def _build_html(analysis: dict, price_history: dict,
             </div>
         </div>
 
+        <!-- 종목 AI 분석 + 뉴스 (종목 클릭 시 표시) -->
+        <div id="stock-ai-section" class="card hidden">
+            <h2 class="text-lg font-bold text-purple-400 mb-3">🤖 <span id="stock-ai-title">AI 분석</span></h2>
+            <div id="stock-ai-loading" class="text-center py-8 text-slate-400">
+                <div class="text-2xl mb-2">⏳</div>
+                <p class="text-sm">뉴스 + 지표 분석 중...</p>
+            </div>
+            <div id="stock-ai-content" class="hidden">
+                <div id="stock-news-list" class="mb-4"></div>
+                <div id="stock-ai-text" class="text-slate-300 text-sm leading-relaxed"></div>
+            </div>
+        </div>
+
         <!-- 테마별 종목 -->
         <div class="card">
             <h2 class="text-lg font-bold text-slate-300 mb-2">📋 테마별 종목</h2>
@@ -894,16 +907,68 @@ function showChart(ticker, themeName) {{
     // active 표시
     document.querySelectorAll('.stock-row').forEach(r => r.classList.remove('active'));
     document.querySelectorAll(`.stock-row[onclick*="'${{ticker}}'"]`).forEach(r => r.classList.add('active'));
+
+    // AI 분석 + 뉴스 호출
+    fetchStockAnalysis(ticker, stockData);
 }}
 
 function closeChart() {{
     document.getElementById('chart-content').classList.add('hidden');
     document.getElementById('chart-placeholder').classList.remove('hidden');
+    document.getElementById('stock-ai-section').classList.add('hidden');
     if (priceChartInstance) priceChartInstance.destroy();
     if (volumeChartInstance) volumeChartInstance.destroy();
     priceChartInstance = null;
     volumeChartInstance = null;
     document.querySelectorAll('.stock-row').forEach(r => r.classList.remove('active'));
+}}
+
+async function fetchStockAnalysis(ticker, stockData) {{
+    const section = document.getElementById('stock-ai-section');
+    const loading = document.getElementById('stock-ai-loading');
+    const content = document.getElementById('stock-ai-content');
+
+    // 패널 열고 로딩 상태
+    document.getElementById('stock-ai-title').textContent = ticker + ' AI 분석';
+    section.classList.remove('hidden');
+    loading.classList.remove('hidden');
+    content.classList.add('hidden');
+
+    try {{
+        const res = await fetch(`/api/analyze/${{ticker}}`, {{
+            method: 'POST',
+            headers: {{'Content-Type': 'application/json'}},
+            body: JSON.stringify({{stock_data: stockData || {{}}}})
+        }});
+        const data = await res.json();
+
+        // 뉴스 목록 렌더링
+        let newsHtml = '';
+        if (data.news && data.news.length > 0) {{
+            newsHtml = '<div class="mb-4"><h3 class="text-xs font-bold text-cyan-400 mb-2">📰 최근 뉴스</h3><ul class="space-y-1.5">';
+            data.news.forEach(n => {{
+                newsHtml += `<li class="text-xs leading-snug">
+                    <a href="${{n.link}}" target="_blank" class="text-slate-300 hover:text-cyan-400 underline-offset-2 hover:underline">${{n.title}}</a>
+                    <span class="text-slate-500 ml-1">(${{n.publisher}})</span>
+                </li>`;
+            }});
+            newsHtml += '</ul></div><hr class="border-slate-700 mb-3">';
+        }}
+        document.getElementById('stock-news-list').innerHTML = newsHtml;
+
+        // AI 분석 텍스트 렌더링
+        let aiHtml = (data.analysis || '')
+            .replace(/^## (.+)$/gm, '<h3 class="text-sm font-bold text-purple-300 mt-4 mb-1.5">$1</h3>')
+            .replace(/^- (.+)$/gm, '<li class="ml-3 mb-1">• $1</li>')
+            .replace(/\\*\\*(.+?)\\*\\*/g, '<strong class="text-white">$1</strong>')
+            .replace(/\\n/g, '<br>');
+        document.getElementById('stock-ai-text').innerHTML = aiHtml;
+
+        loading.classList.add('hidden');
+        content.classList.remove('hidden');
+    }} catch(e) {{
+        loading.innerHTML = '<p class="text-red-400 text-sm">⚠ 분석 실패: 서버 오류</p>';
+    }}
 }}
 
 // ─── 테마별 종목 (접기/펼치기 + 클릭으로 차트) ───

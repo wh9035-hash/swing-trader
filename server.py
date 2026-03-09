@@ -17,7 +17,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Body
 from fastapi.responses import HTMLResponse, JSONResponse
 
 app = FastAPI(title="Swing Trader")
@@ -88,6 +88,36 @@ def refresh():
         return JSONResponse({"status": "already_refreshing"})
     threading.Thread(target=_run_pipeline, daemon=True).start()
     return JSONResponse({"status": "started"})
+
+
+@app.post("/api/analyze/{ticker}")
+def analyze_ticker(ticker: str, body: dict = Body(...)):
+    """종목 클릭 시 뉴스 + 기술적 지표를 Claude로 분석."""
+    import yfinance as yf
+
+    # yfinance로 최근 뉴스 가져오기
+    news = []
+    try:
+        yf_ticker = yf.Ticker(ticker.upper())
+        raw_news = yf_ticker.news or []
+        for item in raw_news[:5]:
+            news.append({
+                "title": item.get("title", ""),
+                "link": item.get("link", ""),
+                "publisher": item.get("publisher", ""),
+            })
+    except Exception as e:
+        print(f"뉴스 수집 실패 ({ticker}): {e}")
+
+    # Claude AI 분석
+    try:
+        from ai_analyst import analyze_signal_with_news
+        stock_data = body.get("stock_data", {})
+        analysis = analyze_signal_with_news(ticker.upper(), stock_data, news)
+    except Exception as e:
+        analysis = f"분석 중 오류 발생: {e}"
+
+    return JSONResponse({"analysis": analysis, "news": news})
 
 
 @app.get("/api/status")

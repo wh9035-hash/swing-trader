@@ -173,6 +173,67 @@ def analyze_signal(ticker: str, stock_data: dict) -> str:
     return response.content[0].text
 
 
+def analyze_signal_with_news(ticker: str, stock_data: dict, news: list) -> str:
+    """
+    특정 종목의 기술적 지표 + 최근 뉴스를 종합해서 Claude가 분석한다.
+
+    매개변수:
+      ticker: 종목 코드 (예: "NVDA")
+      stock_data: 기술적 지표 데이터
+      news: [{"title": ..., "publisher": ..., "link": ...}, ...]
+
+    반환:
+      str: Claude의 통합 분석 (한국어)
+    """
+    # 뉴스 포맷
+    news_text = ""
+    if news:
+        news_lines = [f"  - {n['title']} ({n.get('publisher', '')})" for n in news]
+        news_text = "\n[최근 뉴스 (최신순)]\n" + "\n".join(news_lines)
+
+    prompt = f"""당신은 스윙 트레이딩 전문가입니다.
+아래 {ticker}의 기술적 지표와 최근 뉴스를 종합해서 매매 전략을 분석해주세요.
+
+[{ticker} 기술적 지표]
+- 현재가: ${stock_data.get('price', 'N/A')}
+- RSI(14): {stock_data.get('rsi', 'N/A')}
+- 20일선 위: {stock_data.get('above_ma20', 'N/A')}
+- 50일선 위: {stock_data.get('above_ma50', 'N/A')}
+- 골든크로스: {stock_data.get('golden_cross', 'N/A')}
+- 데드크로스: {stock_data.get('dead_cross', 'N/A')}
+- 1일 수익률: {stock_data.get('return_1d', 'N/A')}%
+- 1주 수익률: {stock_data.get('return_1w', 'N/A')}%
+- 1달 수익률: {stock_data.get('return_1m', 'N/A')}%
+- 거래량 비율: {stock_data.get('volume_ratio', 'N/A')}배 (평소 대비)
+- 거래량 스파이크: {stock_data.get('is_volume_spike', 'N/A')}
+- 시스템 시그널: {stock_data.get('signal', 'N/A')}
+{news_text}
+
+다음 형식으로 한국어로 답변해주세요:
+
+## 현재 상태
+- 기술적으로 강세/약세/중립 여부와 핵심 근거 (RSI, 이평선 등)
+
+## 뉴스 해석
+- 최근 뉴스가 주가에 미칠 영향 (호재/악재/중립)
+- 뉴스가 없으면 "최근 주요 뉴스 없음"
+
+## 매매 전략
+- 진입/관망/청산 중 추천과 구체적인 근거
+- 손절 기준이나 주의해야 할 리스크
+
+각 섹션 2~3줄로 핵심만 말해주세요."""
+
+    client = _get_client()
+    response = client.messages.create(
+        model=AI_MODEL,
+        max_tokens=700,
+        messages=[{"role": "user", "content": prompt}],
+    )
+
+    return response.content[0].text
+
+
 # ─── 직접 실행하면 테스트 ───
 if __name__ == "__main__":
     from collector import collect_all
